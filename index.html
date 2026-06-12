@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Alphabet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .letter-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            user-select: none;
+        }
+
+        .letter-box:hover {
+            transform: scale(1.15);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .letter-box:active {
+            transform: scale(0.95);
+        }
+
+        .info-section {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .selected-letter {
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .letter-info {
+            color: #333;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .counter {
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .alphabet-grid {
+                grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+                gap: 10px;
+            }
+
+            .letter-box {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Interactive Alphabet</h1>
+        <p class="subtitle">Click on any letter to learn more!</p>
+
+        <div class="alphabet-grid" id="alphabetGrid"></div>
+
+        <div class="info-section">
+            <div class="selected-letter" id="selectedLetter">A</div>
+            <div class="letter-info">
+                Uppercase: <strong id="uppercase">A</strong>
+            </div>
+            <div class="letter-info">
+                Lowercase: <strong id="lowercase">a</strong>
+            </div>
+            <div class="letter-info">
+                Position: <strong id="position">1st letter of the alphabet</strong>
+            </div>
+            <div class="button-group">
+                <button onclick="speakLetter()">🔊 Speak</button>
+                <button class="clear-btn" onclick="resetSelection()">🔄 Reset</button>
+            </div>
+            <div class="counter" id="counter">Letters clicked: 0</div>
+        </div>
+    </div>
+
+    <script>
+        let currentLetter = 'A';
+        let clickCount = 0;
+
+        function initAlphabet() {
+            const grid = document.getElementById('alphabetGrid');
+            for (let i = 0; i < 26; i++) {
+                const letter = String.fromCharCode(65 + i);
+                const box = document.createElement('div');
+                box.className = 'letter-box';
+                box.textContent = letter;
+                box.onclick = () => selectLetter(letter, i + 1);
+                grid.appendChild(box);
+            }
+        }
+
+        function selectLetter(letter, position) {
+            currentLetter = letter;
+            clickCount++;
+            
+            document.getElementById('selectedLetter').textContent = letter;
+            document.getElementById('uppercase').textContent = letter;
+            document.getElementById('lowercase').textContent = letter.toLowerCase();
+            document.getElementById('position').textContent = `${position}${getOrdinalSuffix(position)} letter of the alphabet`;
+            document.getElementById('counter').textContent = `Letters clicked: ${clickCount}`;
+
+            // Add animation
+            const box = document.getElementById('selectedLetter');
+            box.style.animation = 'none';
+            setTimeout(() => {
+                box.style.animation = 'pulse 0.5s ease-in-out';
+            }, 10);
+        }
+
+        function getOrdinalSuffix(num) {
+            const j = num % 10;
+            const k = num % 100;
+            if (j === 1 && k !== 11) return 'st';
+            if (j === 2 && k !== 12) return 'nd';
+            if (j === 3 && k !== 13) return 'rd';
+            return 'th';
+        }
+
+        function speakLetter() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(currentLetter);
+                utterance.rate = 0.8;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Speech synthesis not supported in your browser');
+            }
+        }
+
+        function resetSelection() {
+            currentLetter = 'A';
+            clickCount = 0;
+            selectLetter('A', 1);
+        }
+
+        // Animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize on page load
+        window.addEventListener('load', initAlphabet);
+    </script>
+</body>
+</html>
